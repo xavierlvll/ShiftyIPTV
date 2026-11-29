@@ -35,7 +35,9 @@ class M3U8Parser:
             self.is_master = True
             for line in lines:
                 if line.startswith("http") or line.startswith("/"):
-                    self.playlists.append(self._resolve_url(line.strip()))
+                    url = line.strip()
+                    if url:
+                        self.playlists.append(self._resolve_url(url))
         else:
             self.is_master = False
             for i, line in enumerate(lines):

@@ -27,7 +27,7 @@ class ProviderService:
         self.db.add(new_provider)
         await self.db.flush()  # Get the provider ID
 
-        # Create channels
+        # Create new channels
         new_channels = []
         for ch in channels_data:
             channel = Channel(
