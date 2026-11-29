@@ -8,6 +8,7 @@ from datetime import datetime
 class EPGService:
     def __init__(self, db: AsyncSession):
         self.db = db
+        self.channel_cache = {}
 
     async def import_xmltv(self, url: str) -> int:
         """
@@ -47,13 +48,22 @@ class EPGService:
 
             channel_id_in_xml = program_element.get("channel")
             
-            from sqlalchemy import select
-            from src.backend.models.models import Channel
+            if not channel_id_in_xml:
+                continue
+
+            if channel_id_in_xml not in self.channel_cache:
+                from sqlalchemy import select
+                from src.backend.models.models import Channel
+                result = await self.db.execute(
+                    select(Channel).where(Channel.epg_id == channel_id_in_xml)
+                )
+                channel = result.scalars().first()
+                if channel:
+                    self.channel_cache[channel_id_in_xml] = channel
+                else:
+                    self.channel_cache[channel_id_in_xml] = None
             
-            result = await self.db.execute(
-                select(Channel).where(Channel.epg_id == channel_id_in_xml)
-            )
-            channel = result.scalars().first()
+            channel = self.channel_cache[channel_id_in_xml]
             
             if channel:
                 new_program = Program(
