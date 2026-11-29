@@ -23,6 +23,8 @@ class SegmentTracker:
         else:
             self.seen_segments.add(segment_url)
             self.history.append(segment_url)
+            self.last_segment_timestamp = datetime.datetime.now()
+            self.sequence_numbers.append(len(self.history))
             
         return anomalies
 
