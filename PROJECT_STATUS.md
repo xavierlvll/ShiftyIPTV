@@ -1,7 +1,10 @@
 # SHiFTyIPTV Project Status
 
+## Overview
+SHiFTyIPTV is an independent IPTV middleware and streaming gateway designed to sit between IPTV providers and Jellyfin, providing stable, HLS-aware stream management.
+
 ## Current Phase
-Phase 3: Backend Implementation (In Progress)
+Phase 1: Foundation & Core Services (In Progress)
 
 ## Progress Summary
 - [x] Repository inspection
@@ -12,7 +15,7 @@ Phase 3: Backend Implementation (In Progress)
 - [x] Implement API endpoints
 - [x] Implement HLS playlist parsing (Master, Media, Live)
 - [x] Implement Segment monitoring and management
-- [x] Implement Stream recovery logic (Retry, backoff, reconnection)
+- [x] Implement Stream recovery logic (Retry, backint, reconnection)
 - [x] Implement Stream delivery (HTTP/HLS/MPEG-TS passthrough)
 - [ ] Implement optional FFmpeg remuxing/transcoding capability
 - [ ] Implement EPG management (XMLTV import, matching, etc.)
