@@ -1,4 +1,5 @@
 from fastapi import Request, Response, HTTPException
+from fastapi.responses import StreamingResponse
 import logging
 from src.backend.services.streaming.engine.core import StreamingEngine, StreamSession
 import httpx
@@ -53,4 +54,4 @@ class StreamDeliveryService:
                                 
             yield b"Stream connection closed"
                                 
-        return Response(content=stream_generator(), media_type="application/octet-stream")
+        return StreamingResponse(stream_generator(), media_type="application/octet-stream")
