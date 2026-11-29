@@ -21,20 +21,21 @@ class EPGService:
                 content = response.text
             except Exception as e:
                 raise Exception(f"Error fetching EPG: {str(e)}")
-
+        
         # Use lxml to parse the XML content
         try:
-            parser = etree.XMLParser(recover=True)
-            tree = ettree.fromstring(content.encode('utf-8'), parser=parser)
+            parser = etree.XMLParser(recover=
+True)
+            tree = etree.fromstring(content.encode('utf-8'), parser=parser)
         except Exception as e:
             raise Exception(f"Failed to parse XMLTV: {str(e)}")
-
+    
         channels_updated = 0
-        
+    
         # In a real implementation, we would find all channels that have an epg_id
         # and match them with the <program> elements in the XMLTV.
         # For now, we will use a simplified approach.
-
+    
         # We'll iterate through all <program> elements in the XMLTV
         for program_element in tree.xpath("//program"):
             program_title = program_element.findtext("title")
@@ -44,7 +45,7 @@ class EPGService:
             
             if not program_title or not program_start_str or not program_stop_str:
                 continue
-
+    
             # Parse date strings (XMLTV format: 20231118120000 +0000)
             try:
                 # Simplified parsing for the example
@@ -52,15 +53,11 @@ class EPGService:
                 stop_dt = datetime.strptime(program_stop_str[:14], "%Y%m%d%H%M%S")
             except ValueError:
                 continue
-
+    
             # Find the channel by matching epg_id in the XMLTV (if available)
             # In XMLTV, the <program> element often has a 'channel' attribute
             channel_id_in_xml = program_element.get("channel")
             
-            # For this prototype, we'll assume we can match by a simplified logic
-            # In reality, we'd match the channel ID from the XMLTV with our Channel.epg_id
-            
-            # Find channel in DB
             # For this prototype, we'll assume the channel_id_in_xml matches our Channel.epg_id
             from sqlalchemy import select
             from src.backend.models.models import Channel
@@ -76,10 +73,18 @@ class EPGService:
                     title=program_title,
                     description=program_desc,
                     start_time=start_dt,
-                    end_name=stop_dt # Using the 'end_name' field as requested in the model
+                    end_name=stop_dt
                 )
                 self.db.add(new_program)
                 channels_updated += 1
-
+    
+                # For testing/prototype purposes, we don't want to bloat the DB with thousands of programs
+                if channels_updated >= 100:
+                    break
+    
+                await self.db.commit()
+    
+                return channels_updated
+    
         await self.db.commit()
         return channels_updated
