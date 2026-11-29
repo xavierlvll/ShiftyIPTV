@@ -76,9 +76,9 @@ class StreamingEngine:
                     
                         # Track new segments using the SegmentTracker
                         for segment_url in segments:
-                            anomal_list = session.tracker.track_segment(segment_url)
-                            if an_list:
-                                for anomaly in an_list:
+                            anomalies = session.tracker.track_segment(segment_url)
+                            if anomalies:
+                                for anomaly in anomalies:
                                     logger.warning(f"Session {session.channel_id} anomaly: {anomaly}")
                                     session.error_log.append(anomaly)
                         
