@@ -1,10 +1,13 @@
 from fastapi import Request, Response, HTTPException
+import logging
+from src.backend.services.streaming.engine.core import StreamingEngine, StreamSession
 import httpx
 import asyncio
-from src.backend.services.streaming.engine.core import StreamingEngine, StreamSession
+
 from src.backend.models.models import Channel
 from src.backend.services.channel_service import ChannelService
 from src.backend.db.session import AsyncSession
+
 
 class StreamDeliveryService:
     def __init__(self, db: AsyncSession, engine: StreamingEngine):
@@ -21,24 +24,33 @@ class StreamDeliveryService:
         
         if not channel or not channel.is_enabled:
             raise HTTPException(status_code=404, detail="Channel not found or disabled")
-
+        
         session = await self.engine.get_or_create_for_channel(channel_id, channel_service)
         if not session:
             raise HTTPException(status_code=500, detail="Failed to create stream session")
         
         async def stream_generator():
-            async with httpx.AsyncClient(timeout=None) as client:
+            while session.is_active:
+                current_url = session.stream_url
                 try:
-                    async with client.stream("GET", session.stream_url) as response:
-                        if response.status_code != 200:
-                            yield f"Error: Upstream returned {response.status_code}".encode()
-                            return
+                    async with httpx.AsyncClient(timeout=None) as client:
+                        async with client.stream("GET", current_url) as response:
+                            if response.status_code != 200:
+                                logger.error(f"Stream error for channel {channel_id}: Upstream returned {response.status_code}")
+                                session.error_log.append(f"Upstream error: {response.status_code}")
+                                await asyncio.sleep(5)
+                                continue
 
-                        async for chunk in response.aiter_bytes():
-                            yield chunk
+                            async for chunk in response.aiter_bytes():
+                                if session.stream_url != current_url:
+                                    # URL changed, break to restart loop with new URL
+                                    break
+                                yield chunk
                 except Exception as e:
                     session.error_log.append(f"Connection error: {str(e)}")
-                    yield b"Stream connection error"
+                    logger.error(f"Streaming error for channel {channel_id}: {e}")
+                    await asyncio.sleep(5)
+                                
+            yield b"Stream connection closed"
                                 
         return Response(content=stream_generator(), media_type="application/octet-stream")
-
