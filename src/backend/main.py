@@ -7,6 +7,7 @@ from src.backend.api.stream import router as stream_router
 from src.backend.api.monitoring import router as monitoring_router
 from src.backend.api.epg import router as epg_router
 from src.backend.services.streaming.engine.core import StreamingEngine
+from src.backend.services.streaming.engine.monitor import StreamMonitor
 
 app = FastAPI(title="SHiFTyIPTV")
 
