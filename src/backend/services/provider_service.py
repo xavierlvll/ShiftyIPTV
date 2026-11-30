@@ -78,7 +78,7 @@ class ProviderService:
                 group=ch.group,
                 logo=ch.logo,
                 epg_id=ch.epg_id,
-                stream_url=ch.str_url if hasattr(ch, 'str_url') else ch.url,
+                stream_url=ch.url,
                 extra_info=ch.extra_info if ch.extra_info else {}
             )
             new_channels.append(channel)
