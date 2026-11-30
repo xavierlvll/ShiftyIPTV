@@ -28,10 +28,16 @@ class SegmentTracker:
             
         return anomalies
 
-    def update_sequence_number(self, sequence_number: int):
-        """Updates the last known sequence number."""
+    def update_sequence_number(self, sequence_number: int) -> List[str]:
+        """Updates the last known sequence number and detects jumps/skips."""
+        anomalies = []
+        if self.sequence_numbers and sequence_number > self.sequence_numbers[-1] + 1:
+            skip_count = sequence_number - (self.sequence_numbers[-1] + 1)
+            anomalies.append(f"Sequence jump detected: skipped {skip_count} segments")
+        
         if not self.sequence_numbers or sequence_number != self.sequence_numbers[-1]:
             self.sequence_numbers.append(sequence_number)
+        return anomalies
 
     def clear(self):
         """Clears the tracking history."""
