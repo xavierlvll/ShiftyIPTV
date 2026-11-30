@@ -75,7 +75,7 @@ class EPGService:
                 )
                 self.db.add(new_program)
                 channels_updated += 1
-                if channels_updated >= 100:
+                if channels_updated >= 1000:
                     break
     
         await self.db.commit()
