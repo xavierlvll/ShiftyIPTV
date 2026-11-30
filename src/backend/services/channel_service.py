@@ -9,7 +9,7 @@ class ChannelService:
         self.db = db
 
     async def get_channel_by_id(self, channel_id: int) -> Optional[Channel]:
-        """Retrieves a channel by its very specific ID format."""
+        """Retrieves a channel by its ID."""
         result = await self.db.execute(select(Channel).where(Channel.id == channel_id))
         return result.scalar_one_or_none()
 
@@ -45,7 +45,7 @@ class ChannelService:
         if not channel:
             return False
         
-        channel.is_enabled = enabled
+        channel.enabled = enabled
         await self.db.commit()
         return True
 
