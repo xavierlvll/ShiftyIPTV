@@ -71,7 +71,7 @@ class EPGService:
                     title=program_title,
                     description=program_desc,
                     start_time=start_dt,
-                    end_name=stop_dt
+                    end_time=stop_dt
                 )
                 self.db.add(new_program)
                 channels_updated += 1

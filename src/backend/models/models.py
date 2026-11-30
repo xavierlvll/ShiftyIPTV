@@ -42,7 +42,7 @@ class Program(Base):
     channel_id = Column(Integer, ForeignKey("channels.id"), nullable=False)
     title = Column(String, nullable=False)
     start_time = Column(DateTime, nullable=False)
-    end_name = Column(DateTime, nullable=True) # Using end_time in implementation
+    end_time = Column(DateTime, nullable=True) # Using end_time in implementation
     description = Column(Text, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
