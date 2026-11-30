@@ -50,6 +50,8 @@ class M3U8Parser:
                         pass
                 if line.startswith("http") or line.startswith("/"):
                     self.segments.append(self._resolve_url(line.strip()))
+                elif line.startswith("#EXTINF:"):
+                    pass
             self.media_sequence_number = media_sequence_number
         
         self.is_parsed = True
