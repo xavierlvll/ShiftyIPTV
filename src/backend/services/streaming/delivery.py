@@ -44,7 +44,7 @@ class StreamDeliveryService:
 
                             async for chunk in response.aiter_bytes():
                                 if session.stream_url != current_url:
-                                    # URL changed, break to restart loop with new URL
+                                    logger.info(f"Session {session.channel_id} stream URL changed from {current_url} to {session.stream_url}. Reconnecting...")
                                     break
                                 yield chunk
                 except Exception as e:
