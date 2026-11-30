@@ -5,12 +5,12 @@ from sqlalchemy.orm import selectinload
 from typing import List
 from src.backend.db.session import get_db
 from src.backend.models.models import Provider, Channel
-from src.backend.schemas.schemas import Provider, ProviderCreate
+from src.backend.schemas.schemas import Provider as ProviderSchema, ProviderCreate
 from src.backend.services.provider_service import ProviderService
 
 router = APIRouter()
 
-@router.post("/", response_model=Provider)
+@router.post("/", response_model=ProviderSchema)
 async def create_provider(provider_in: ProviderCreate, db: AsyncSession = Depends(get_db)):
     new_provider = Provider(**provider_in.dict())
     db.add(new_provider)
@@ -18,7 +18,7 @@ async def create_provider(provider_in: ProviderCreate, db: AsyncSession = Depend
     await db.refresh(new_provider)
     return new_provider
 
-@router.post("/{provider_id}/import", response_model=Provider)
+@router.post("/{provider_id}/import", response_model=ProviderSchema)
 async def import_m3u(provider_id: int, db: AsyncSession = Depends(get_db)):
     # We need to fetch the provider first to get the URL
     result = await db.execute(select(Provider).where(Provider.id == provider_id))
@@ -40,13 +40,13 @@ async def refresh_provider(provider_id: int, db: AsyncSession = Depends(get_db))
     num_channels = await service.refresh_provider(provider_id)
     return {"message": f"Refreshed provider. {num_channels} channels processed."}
 
-@router.get("/", response_model=List[Provider])
+@router.get("/", response_model=List[ProviderSchema])
 async def read_providers(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Provider))
     providers = result.scalars().all()
     return providers
 
-@router.get("/{provider_id}", response_model=Provider)
+@router.get("/{provider_id}", response_model=ProviderSchema)
 async def read_provider(provider_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Provider).where(Provider.id == provider_id))
     provider = result.scalar_one_or_none()
