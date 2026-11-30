@@ -46,7 +46,7 @@ async def read_providers(db: AsyncSession = Depends(get_db)):
     providers = result.scalars().all()
     return providers
 
-@router.get("/{provider_id}", response//_model=Provider)
+@router.get("/{provider_id}", response_model=Provider)
 async def read_provider(provider_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Provider).where(Provider.id == provider_id))
     provider = result.scalar_one_or_none()
