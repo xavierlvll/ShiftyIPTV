@@ -31,9 +31,9 @@ class EPGService:
     
         channels_updated = 0
     
-        for program_element in tree.xpath("//program"):
-            program_title = program_element.findtext("title")
-            program_desc = program_element.findtext("desc")
+        for program_element in tree.xpath("//*[local-name()='program']"):
+            program_title = program_element.findtext("{*}title")
+            program_desc = program_element.findtext("{*}desc")
             program_start_str = program_element.get("start")
             program_stop_str = program_element.get("stop")
             
@@ -57,11 +57,8 @@ class EPGService:
                 result = await self.db.execute(
                     select(Channel).where(Channel.epg_id == channel_id_in_xml)
                 )
-                channel = result.scalars().first()
-                if channel:
-                    self.channel_cache[channel_id_in_xml] = channel
-                else:
-                    self.channel_cache[channel_id_in_xml] = None
+                channel = (await result.scalars()).first()
+                self.channel_cache[channel_id_in_xml] = channel
             
             channel = self.channel_cache[channel_id_in_xml]
             

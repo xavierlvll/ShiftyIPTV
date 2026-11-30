@@ -39,9 +39,15 @@ class SegmentTracker:
             self.sequence_numbers.append(sequence_number)
         return anomalies
 
-    def clear(self):
+    def clear(self, channel_id: int = None):
         """Clears the tracking history."""
-        self.seen_segments.clear()
-        self.history.clear()
-        self.sequence_numbers.clear()
-        self.last_segment_timestamp = None
+        if channel_id is not None:
+            self.seen_segments = {s for s in self.seen_segments if f"channel_{channel_id}_" not in s}
+            self.history = [h for h in self.history if f"channel_{channel_id}_" not in h]
+            self.sequence_numbers = [sn for sn in self.sequence_numbers if str(sn) not in self.history]
+            self.last_segment_timestamp = None
+        else:
+            self.seen_segments.clear()
+            self.history.clear()
+            self.sequence_numbers.clear()
+            self.last_segment_timestamp = None

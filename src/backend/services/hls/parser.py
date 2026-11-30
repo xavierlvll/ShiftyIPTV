@@ -1,0 +1,68 @@
+import httpx
+from lxml import etree
+from datetime import datetime
+from typing import List, Optional
+from src.backend.services.hls.models import HLSPlaylist, HLSPlaylistSegment
+
+class HLSParser:
+    """
+    Parsable HLS playlists (m3u8) and handles the complexities of HLS parsing.
+    """
+    def __init__(self, timeout: float = 10.0):
+        self.timeout = timeout
+
+    async def parse_playlist(self, url: str) -> HLSPlaylist:
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            try:
+                response = await client.get(url)
+                response.raise_for_status()
+                content = response.text
+                return await self._parse_content(url, content)
+            except Exception as e:
+                return HLSPlaylist(
+                    master_playlist_url=url,
+                    media_playlist_url=url,
+                    segments=[],
+                    last_updated=datetime.now(),
+                    is_error=True,
+                    error_message=str(e)
+                )
+
+    async def _parse_content(self, url: str, content: str) -> HLSPlaylist:
+        segments = []
+        lines = content.splitlines()
+        
+        current_duration = 0.0
+        current_sequence = 0
+        
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            
+            if line.startswith("#EXTINF:"):
+                try:
+                    parts = line.split(":")
+                    if len(parts) > 1:
+                        duration_part = parts[1].split(",")[0]
+                        current_duration = float(duration_part)
+                except (ValueError, IndexError):
+                    current_duration = 0.0
+            elif line.startswith("#"):
+                continue
+            else:
+                segments.append(HLSPlaylistSegment(
+                    url=line,
+                    duration=current_duration,
+                    sequence=current_sequence,
+                    timestamp=datetime.now()
+                ))
+                current_sequence += 1
+                current_duration = 0.0
+            
+        return HLSPlaylist(
+            master_playlist_url=url,
+            media_playlist_url=url,
+            segments=segments,
+            last_updated=datetime.now()
+        )
