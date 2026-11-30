@@ -46,7 +46,7 @@ async def stream_channel(
     async def stream_generator():
         channel_service = ChannelService(db)
         channel = await channel_service.get_channel(channel_id)
-        if not channel or not channel.is_enabled:
+        if not channel or not channel.enabled:
             yield b"Error: Channel not found or disabled"
             return
 
