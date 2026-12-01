@@ -13,19 +13,19 @@
 - [ ] Design Dashboard UI/UX (Dark theme, Dashboard, Providers, Channels, Monitoring, EPG, Settings)
 
 ## Phase 3: Backend Implementation
-- [ ] Setup project structure and base environment
-- [ ] Implement Database layer
-- [ ] Implement Provider management (M3U import, testing, etc.)
-- [ ] Implement Channel management (Metadata, groups, etc.)
+- [x] Setup project structure and base environment
+- [x] Implement Database layer
+- [x] Implement Provider management (M3U import, testing, etc.)
+- [x] Implement Channel management (Metadata, groups, etc.)
+- [x] Implement API endpoints
 - [ ] Implement EPG management (XMLTV import, matching, etc.)
-- [ ] Implement API endpoints
 
 ## Phase 4: HLS Streaming Engine (Core)
-- [ ] Implement HLS playlist parsing (Master, Media, Live)
-- [ ] Implement Segment monitoring and management
-- [ ] Implement Stream recovery logic (Retry, backoch, reconnection)
-- [ ] Implement Stream handoff mechanism (Handling playlist/segment changes)
-- [ ] Implement Stream delivery (HTTP/HLS/MPEG-TS passthrough)
+- [x] Implement HLS playlist parsing (Master, Media, Live)
+- [x] Implement Segment monitoring and management
+- [x] Implement Stream recovery logic (Retry, backoch, reconnection)
+- [x] Implement Stream handoff mechanism (Handling playlist/segment changes)
+- [x] Implement Stream delivery (HTTP/HLS/MPEG-TS passthrough)
 - [ ] Implement optional FFmpeg remuxing/transcoding capability
 
 ## Phase 5: Web Dashboard Implementation
