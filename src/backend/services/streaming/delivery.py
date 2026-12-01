@@ -1,13 +1,14 @@
 from fastapi import Request, Response, HTTPException
 from fastapi.responses import StreamingResponse
 import logging
-from src.backend.services.streaming.engine.core import StreamingEngine, StreamSession
 import httpx
 import asyncio
-
+from src.backend.services.streaming.engine.core import StreamingEngine, StreamSession
 from src.backend.models.models import Channel
 from src.backend.services.channel_service import ChannelService
 from src.backend.db.session import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 
 class StreamDeliveryService:

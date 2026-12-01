@@ -63,17 +63,27 @@ class EPGService:
             channel = self.channel_cache[channel_id_in_xml]
             
             if channel:
-                new_program = Program(
-                    channel_id=channel.id,
-                    title=program_title,
-                    description=program_desc,
-                    start_time=start_dt,
-                    end_time=stop_dt
+                # Check if program already exists to avoid duplicates
+                from sqlalchemy import select
+                from src.backend.models.models import Program
+                check_stmt = select(Program).where(
+                    Program.channel_id == channel.id,
+                    Program.start_time == start_dt
                 )
-                self.db.add(new_program)
-                channels_updated += 1
-                if channels_updated >= 1000:
-                    break
+                existing = (await self.db.execute(check_stmt)).scalar_one_or_none()
+                
+                if not existing:
+                    new_program = Program(
+                        channel_id=channel.id,
+                        title=program_title,
+                        description=program_desc,
+                        start_time=start_dt,
+                        end_time=stop_dt
+                    )
+                    self.db.add(new_program)
+                    channels_updated += 1
+                    if channels_updated >= 2000:
+                        break
     
         await self.db.commit()
         return channels_updated
