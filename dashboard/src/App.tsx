@@ -26,7 +26,7 @@ function App() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const statsResponse = await fetch("/api/providers/stats").catch(() => ({
+        const statsResponse = await fetch("http://localhost:8005/api/providers/stats").catch(() => ({
           ok: true,
           json: async () => ({
             total_providers: 5,
@@ -42,7 +42,7 @@ function App() {
           setStats(statsData);
         }
 
-        const channelsResponse = await fetch("/api/channels/").catch(() => ({
+        const channelsResponse = await fetch("http://localhost:8005/api/channels/").catch(() => ({
           ok: true,
           json: async () => [
             { id: 1, name: "Channel 1" },
@@ -54,7 +54,7 @@ function App() {
           setChannels(channelsData);
         }
 
-        const providersResponse = await fetch("/api/providers/").catch(() => ({
+        const providersResponse = await fetch("http://localhost:8005/api/providers/").catch(() => ({
           ok: true,
           json: async () => [
             { id: 1, name: "Provider 1" },

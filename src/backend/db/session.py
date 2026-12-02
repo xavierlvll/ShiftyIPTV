@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy import text
 
 # Get database URL from environment variable or default to local sqlite
-DATABASE_URL = "sqlite+aiosqlite:///./data/shiftyptv.db"
+import pathlib; db_dir = pathlib.Path(__file__).parent.parent.parent.parent / "src" / "backend" / "data"; db_dir.mkdir(parents=True, exist_ok=True); DATABASE_URL = f"sqlite+aiosqlite://///{db_dir.absolute()}/shiftyptv.db"
 
 engine = create_async_engine(DATABASE_URL, echo=True)
 AsyncSessionLocal = sessionmaker(

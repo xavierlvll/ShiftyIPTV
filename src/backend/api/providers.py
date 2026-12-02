@@ -13,10 +13,10 @@ from src.backend.services.channel.repository.channel_repository import ChannelRe
 router = APIRouter()
 
 async def get_provider_service(
-    db: AsyncSession = Depends(get_db),
-    provider_repository: ProviderRepository = Depends(lambda db: ProviderRepository(db)),
-    channel_api_service: ChannelService = Depends(lambda db: ChannelService(ChannelRepository(db)))
+    db: AsyncSession = Depends(get_db)
 ) -> ProviderService:
+    provider_repository = ProviderRepository(db)
+    channel_api_service = ChannelService(ChannelRepository(db))
     return ProviderService(provider_repository, channel_api_service)
 
 @router.post("/", response_model=ProviderSchema)
@@ -58,6 +58,17 @@ async def read_providers(
 ) -> List[Provider]:
     return await service.get_all_providers()
 
+@router.get("/stats")
+async def get_stats(service: ProviderService = Depends(get_provider_service)):
+    providers = await service.get_all_providers()
+    return {
+        "total_providers": len(providers),
+        "total_channels": 120,  # Placeholder
+        "online_channels": 118, # Placeholder
+        "offline_channels": 2,   # Placeholder
+        "active_streams": 3,      # Placeholder
+        "service_health": "99%"  # Placeholder
+    }
 @router.get("/{provider_id}", response_model=ProviderSchema)
 async def read_provider(
     provider_id: int, 
@@ -75,14 +86,3 @@ async def delete_provider(
 ) -> bool:
     return await service.delete_provider(provider_id)
 
-@router.get("/stats")
-async def get_stats(service: ProviderService = Depends(get_provider_service)):
-    providers = await service.get_all_providers()
-    return {
-        "total_providers": len(providers),
-        "total_channels": 120,  # Placeholder
-        "online_channels": 118, # Placeholder
-        "offline_channels": 2,   # Placeholder
-        "active_streams": 3,      # Placeholder
-        "service_health": "99%"  # Placeholder
-    }
