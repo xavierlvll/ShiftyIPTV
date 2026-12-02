@@ -8,6 +8,8 @@ from src.backend.models.models import Channel
 from src.backend.services.channel_service import ChannelService
 from src.backend.db.session import AsyncSession
 
+from src.backend.services.streaming.remuxer.ffmpeg_remuxer import FFmpegRemuxer
+
 logger = logging.getLogger(__name__)
 
 
@@ -27,10 +29,17 @@ class StreamDeliveryService:
         if not channel or not channel.is_enabled:
             raise HTTPException(status_code=404, detail="Channel not found or disabled")
         
-        session = await self.engine.get_or_create_for_channel(channel_id, channel_service)
-        if not session:
-            raise HTTPException(status_code=500, detail="Failed to create stream session")
-        
+        # Decide whether to use direct passthrough or FFmpeg remuxing
+        # For now, we'll always use passthrough unless a specific flag is set (stub for future logic)
+        use_remuxing = request.query_params.get("remux", "false").lower() == "true"
+
+        if use_remuxing:
+            remuxer = FFmpegRemuxer(ffmpeg_path="ffmpeg")
+            async def remux_generator():
+                async for chunk in remuxer.remux(session.stream_url):
+                    yield chunk
+            return StreamingResponse(remux_generator(), media_type="application/octet-stream")
+
         async def stream_generator():
             while session.is_active:
                 current_url = session.stream_url
