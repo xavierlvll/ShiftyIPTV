@@ -68,4 +68,4 @@ async def stream_channel(
                 yield f"stream_connection_failed: {str(e)}".encode()
                 return
     
-    return StreamingResponse(stream_generator(), media_type="application/octet-stream")
+    return await delivery_service.get_stream_response(channel_id, request)
