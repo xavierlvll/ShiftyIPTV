@@ -46,6 +46,7 @@ class StreamDeliveryService:
                 except Exception as e:
                     logger.error(f"FFmpeg remux error for channel {channel_id}: {e}")
                     session.error_log.append(f"Remux error: {e}")
+                                        session.error_log.append(f"error: FFmpeg remux failed for channel {channel_id}")
                     session.needs_remux = False
                     yield b"Remux error, please try again."
             return StreamingResponse(remux_generator(), media_type="application/octet-stream")
