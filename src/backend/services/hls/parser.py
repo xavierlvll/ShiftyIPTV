@@ -48,6 +48,9 @@ class HLSParser:
                         current_duration = float(duration_part)
                 except (ValueError, IndexError):
                     current_duration = 0.0
+            elif line.startswith("#EXT-X-DISCONTINUITY"):
+                # Handle discontinuity marker
+                pass
             elif line.startswith("#"):
                 continue
             else:
