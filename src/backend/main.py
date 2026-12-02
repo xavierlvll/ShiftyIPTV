@@ -9,6 +9,8 @@ from src.backend.api.epg import router as epg_router
 from src.backend.services.streaming.engine.core import StreamingEngine
 from src.backend.services.streaming.engine.monitor import StreamMonitor
 
+from src.backend.services.hls.stream_service import HLSStreamService
+from src.backend.services.hls.parser import HLSParser
 app = FastAPI(title="SHiFTyIPTV")
 
 @app.on_event("startup")
@@ -17,6 +19,9 @@ async def startup_event():
     app.state.monitor = StreamMonitor()
     app.state.streaming_engine = StreamingEngine()
     # The engine is initialized and ready to manage sessions.
+    parser = HLSParser()
+    app.state.hls_service = HLSStreamService(parser)
+    await app.state.hls_service.start()
 
 app.include_router(provider_router, prefix="/api/providers", tags=["providers"])
 app.include_router(channel_router, prefix="/api/channels", tags=["channels"])
