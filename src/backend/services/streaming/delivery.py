@@ -30,7 +30,11 @@ class StreamDeliveryService:
             raise HTTPException(status_code=404, detail="Channel not found or disabled")
         
         # Decide whether to use direct passthrough or FFmpeg remuxing
-        # For now, we'll always use passthrough unless a specific flag is set (stub for future logic)
+        # For now, we will always use passthrough unless a specific flag is set (stub for future logic)
+        session = await self.engine.get_or_create_for_channel(channel_id, channel_service)
+        if not session:
+            raise HTTPException(status_code=500, detail="Failed to create stream session")
+
         use_remuxing = request.query_params.get("remux", "false").lower() == "true"
 
         if use_remuxing:
