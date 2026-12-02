@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import httpx
+import datetime
 from typing import Dict, List, Optional, Any
 from src.backend.models.models import Channel
 
@@ -13,6 +14,7 @@ class StreamSession:
         self.channel_id = channel_id
         self.stream_url = stream_url
         self.is_active = True
+        self.last_segment_received_at: Optional[datetime.datetime] = None
         self.last_segment_time = None
         self.failure_count = 0
         self.error_log: List[str] = []
