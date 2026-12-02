@@ -19,6 +19,7 @@ class StreamSession:
         self.start_time = asyncio.get_event_loop().time()
         self.last_segment_sequence: Optional[int] = None
         self.segments_tracked: int = 0
+        self.needs_remux: bool = False
         self.tracker = SegmentTracker(channel_id)
 
 class StreamingEngine:
@@ -70,6 +71,8 @@ class StreamingEngine:
                             logger.info(f"Session {session.channel_id} detected master playlist update. Switching to {new_url}")
                             session.stream_url = new_url
                     
+                            session.needs_remux = True
+
                     if segments:
                         session.last_segment_time = asyncio.get_event_loop().time()
                         session.failure_count = 0 # Reset failure count on successful fetch
