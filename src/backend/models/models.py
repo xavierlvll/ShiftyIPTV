@@ -47,3 +47,15 @@ class Program(Base):
     created_at = Column(DateTime, server_default=func.now())
 
     channel = relationship("Channel", back_populates="programs")
+
+class EPGSource(Base):
+    __tablename__ = "epg_sources"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    url = Column(String, nullable=False)
+    enabled = Column(Boolean, default=True)
+    last_import_at = Column(DateTime, nullable=True)
+    last_import_status = Column(String, nullable=True) # 'success' or 'failed'
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
