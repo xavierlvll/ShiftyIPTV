@@ -27,14 +27,14 @@ class StreamMonitor:
         self.events.append(asdict(event))
 
     def get_history(self, channel_id: Optional[int] = None) -> List[dict]:
-        """Retrietyves event history, optionally filtered by channel_id."""
+        """Retrieves event history, optionally filtered by channel_id."""
         if channel_id is not None:
-            return [e for e in self.events if e['channel_id'] == channel_id]
+            return [e for e in self.events if e["channel_id"] == channel_id]
         return self.events
 
     def clear_history(self, channel_id: Optional[int] = None):
         """Clears event history, optionally for a specific channel."""
         if channel_id is not None:
-            self.events = [e for e in self.events if e['channel_id'] != channel_id]
+            self.events = [e for e in self.events if e["channel_id"] != channel_id]
         else:
             self.events = []

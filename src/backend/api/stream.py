@@ -43,29 +43,4 @@ async def stream_channel(
     # The StreamDeliveryService.get_stream_response currently returns a standard Response.
     # We will wrap the generator logic here.
     
-    async def stream_generator():
-        channel_service = ChannelService(db)
-        channel = await channel_service.get_channel(channel_id)
-        if not channel or not channel.enabled:
-            yield b"Error: Channel not found or disabled"
-            return
-
-        session = await engine.get_or_create_for_channel(channel_id, channel_service)
-        if not session:
-            yield b"Error: Failed to create stream session"
-            return
-
-        async with httpx.AsyncClient(timeout=None) as client:
-            try:
-                async with client.stream("GET", session.stream_url) as upstream_response:
-                    if upstream_response.status_code != 200:
-                        yield f"Error: Upstream returned {upstream_response.status_code}".encode()
-                        return
-
-                    async for chunk in upstream_response.aiter_bytes():
-                        yield chunk
-            except Exception as e:
-                yield f"stream_connection_failed: {str(e)}".encode()
-                return
-    
     return await delivery_service.get_stream_response(channel_id, request)

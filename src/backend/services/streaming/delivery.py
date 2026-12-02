@@ -73,6 +73,8 @@ class StreamDeliveryService:
                                     recent_anomalies = [err for err in session.error_log if "anomaly" in err.lower()]
                                     if recent_anomalies:
                                         logger.warning(f"Session {session.channel_id} detected segment anomalies: {recent_anomalies}")
+                                        # Periodically clear old anomalies to prevent log bloat
+                                        session.error_log = [err for err in session.error_log if "anomaly" not in err.lower()]
                 except Exception as e:
                     session.error_log.append(f"Connection error: {str(e)}")
                     logger.error(f"Streaming error for channel {channel_id}: {e}")
