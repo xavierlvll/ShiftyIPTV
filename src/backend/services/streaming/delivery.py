@@ -48,6 +48,12 @@ class StreamDeliveryService:
                                     logger.info(f"Session {session.channel_id} stream URL changed from {current_url} to {session.stream_url}. Reconnecting...")
                                     break
                                 yield chunk
+                                
+                                # Check for segment anomalies in the tracker
+                                if session.error_log:
+                                    recent_anomalies = [err for err in session.error_log if "anomaly" in err.lower()]
+                                    if recent_anomalies:
+                                        logger.warning(f"Session {session.channel_id} detected segment anomalies: {recent_anomalies}")
                 except Exception as e:
                     session.error_log.append(f"Connection error: {str(e)}")
                     logger.error(f"Streaming error for channel {channel_id}: {e}")
