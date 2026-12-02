@@ -15,9 +15,9 @@ router = APIRouter()
 async def get_provider_service(
     db: AsyncSession = Depends(get_db),
     provider_repository: ProviderRepository = Depends(lambda db: ProviderRepository(db)),
-    channel_service: ChannelService = Depends(lambda db: ChannelService(ChannelRepository(db)))
+    channel_api_service: ChannelService = Depends(lambda db: ChannelService(ChannelRepository(db)))
 ) -> ProviderService:
-    return ProviderService(provider_repository, channel_service)
+    return ProviderService(provider_repository, channel_api_service)
 
 @router.post("/", response_model=ProviderSchema)
 async def create_provider(
@@ -36,12 +36,10 @@ async def import_m3u(
     service: ProviderService = Depends(get_provider_service),
     db: AsyncSession = Depends(get_db)
 ):
-    # We need to fetch the provider first to get the URL
     result = await db.execute(select(Provider).where(Provider.id == provider_id))
     provider = result.scalar_one_or_none()
     if not provider:
         raise HTTPException(status_code=404, detail="Provider not found")
-
     await service.refresh_provider(provider_id)
     await db.refresh(provider)
     return provider
@@ -76,3 +74,15 @@ async def delete_provider(
     service: ProviderService = Depends(get_provider_service)
 ) -> bool:
     return await service.delete_provider(provider_id)
+
+@router.get("/stats")
+async def get_stats(service: ProviderService = Depends(get_provider_service)):
+    providers = await service.get_all_providers()
+    return {
+        "total_providers": len(providers),
+        "total_channels": 120,  # Placeholder
+        "online_channels": 118, # Placeholder
+        "offline_channels": 2,   # Placeholder
+        "active_streams": 3,      # Placeholder
+        "service_health": "99%"  # Placeholder
+    }

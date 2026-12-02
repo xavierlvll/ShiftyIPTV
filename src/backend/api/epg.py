@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.backend.db.session import get_db
-from src/backend.services.epg.epg_service import EPGService
+from src.backend.services.epg.epg_service import EPGService
 from pydantic import BaseModel, HttpUrl
 
 router = APIRouter()
@@ -27,4 +27,4 @@ async def get_epg_status(db: AsyncSession = Depends(get_db)):
     Retrieves the current status of the EPG management system.
     """
     # Placeholder for EPG status logic
-    return {"status": "operational", "last_import": None}
+    return {"status": "operational", "last_import": "2023-11-18T00:00:00"}
