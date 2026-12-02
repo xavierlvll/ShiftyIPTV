@@ -7,6 +7,7 @@ class SegmentTracker:
         self.channel_id = channel_id
         self.seen_segments: Set[str] = set()
         self.last_segment_timestamp: Optional[datetime.datetime] = None
+        self.last_segment_received_at: Optional[datetime.datetime] = None
         self.history: List[str] = []
         self.sequence_numbers: List[int] = []
 
@@ -23,6 +24,8 @@ class SegmentTracker:
         else:
             self.seen_segments.add(segment_url)
             self.history.append(segment_url)
+            self.last_segment_received_at = datetime.datetime.now()
+
             self.last_segment_timestamp = datetime.datetime.now()
             self.sequence_numbers.append(len(self.history))
             
