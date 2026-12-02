@@ -26,7 +26,7 @@
 - [x] Implement Stream recovery logic (Retry, backoch, reconnection)
 - [x] Implement Stream handoff mechanism (Handling playlist/segment changes)
 - [x] Implement Stream delivery (HTTP/HLS/MPEG-TS passthrough)
-- [ ] Implement optional FFmpeg remuxing/transcoding capability
+- [x] Implement optional FFmpeg remuxing/transcoding capability
 
 ## Phase 5: Web Dashboard Implementation
 - [ ] Setup Web Dashboard (React/Vue/Svelte/etc.)
