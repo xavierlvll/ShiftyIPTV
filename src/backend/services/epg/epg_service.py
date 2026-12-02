@@ -57,10 +57,12 @@ class EPGService:
                 result = await self.db.execute(
                     select(Channel).where(Channel.epg_id == channel_id_in_xml)
                 )
-                channel = (await result.scalars()).first()
+                scalars = await result.scalars()
+                channel = scalars.first()
+                
                 self.channel_cache[channel_id_in_xml] = channel
-            
-            channel = self.channel_cache[channel_id_in_xml]
+            else:
+                channel = self.channel_cache[channel_id_in_xml]
             
             if channel:
                 # Check if program already exists to avoid duplicates

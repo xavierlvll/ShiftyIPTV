@@ -22,11 +22,15 @@ async def test_import_xmltv_success():
 
     # Mock DB execution
     from sqlalchemy import select
-    mock_result = AsyncMock()
+    mock_result_channel = AsyncMock()
     mock_scalars = MagicMock()
     mock_scalars.first.return_value = mock_channel
-    mock_result.scalars.return_value = mock_scalars
-    mock_db.execute.return_value = mock_result
+    mock_result_channel.scalars.return_value = mock_scalars
+
+    mock_result_program = MagicMock()
+    mock_result_program.scalar_one_or_none.return_value = None
+
+    mock_db.execute.side_effect = [mock_result_channel, mock_result_program]
 
     from unittest.mock import patch
     with patch("httpx.AsyncClient.get") as mock_get:
@@ -34,6 +38,7 @@ async def test_import_xmltv_success():
 
         # Execute
         channels_updated = await service.import_xmltv(url)
+        print(f"DEBUG: channels_updated={channels_updated}")
 
         # Verify
         assert channels_updated == 1
