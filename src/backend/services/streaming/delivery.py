@@ -37,11 +37,17 @@ class StreamDeliveryService:
 
         use_remuxing = request.query_params.get("remux", "false").lower() == "true"
 
-        if use_remuxing:
+        if use_remuxing or session.needs_remux:
             remuxer = FFmpegRemuxer(ffmpeg_path="ffmpeg")
             async def remux_generator():
-                async for chunk in remuxer.remux(session.stream_url):
-                    yield chunk
+                try:
+                    async for chunk in remuxer.remux(session.stream_url):
+                        yield chunk
+                except Exception as e:
+                    logger.error(f"FFmpeg remux error for channel {channel_id}: {e}")
+                    session.error_log.append(f"Remux error: {e}")
+                    session.needs_remux = False
+                    yield b"Remux error, please try again."
             return StreamingResponse(remux_generator(), media_type="application/octet-stream")
 
         async def stream_generator():
