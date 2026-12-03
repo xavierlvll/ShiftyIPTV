@@ -43,6 +43,8 @@ class StreamDeliveryService:
                 try:
                     async for chunk in remuxer.remux(session.stream_url):
                         yield chunk
+                    # Successfully finished remuxing or stream ended
+                    session.needs_remux = False
                 except Exception as e:
                     logger.error(f"FFmpeg remux error for channel {channel_id}: {e}")
                     session.error_log.append(f"Remux error: {e}")
