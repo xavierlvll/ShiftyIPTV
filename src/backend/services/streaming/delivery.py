@@ -79,7 +79,7 @@ class StreamDeliveryService:
                     session.error_log.append(f"Connection error: {str(e)}")
                     logger.error(f"Streaming error for channel {channel_id}: {e}")
                     await asyncio.sleep(5)
-                                
+            
             yield b"Stream connection closed"
-                                
+        
         return StreamingResponse(stream_generator(), media_type="application/octet-stream")
