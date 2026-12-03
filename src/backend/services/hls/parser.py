@@ -49,9 +49,9 @@ class HLSParser:
                 except (ValueError, IndexError):
                     current_duration = 0.0
             elif line.startswith("#EXT-X-DISCONTINUITY"):
-                # Handle discontinuity marker - in a real implementation, 
-                # this might trigger a new segment sequence or reset
-                pass
+                # Handle discontinuity marker - reset sequence and duration for the new segment stream
+                current_sequence = 0
+                current_duration = 0.0
             elif line.startswith("#"):
                 continue
             else:
