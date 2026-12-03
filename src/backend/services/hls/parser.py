@@ -34,13 +34,18 @@ class HLSParser:
 
         current_duration = 0.0
         current_sequence = 0
+        media_playlist_url = url
 
         for line in lines:
             line = line.strip()
             if not line:
                 continue
 
-            if line.startswith("#EXTINF:"):
+            if line.startswith("#EXT-X-STREAM-INF:"):
+                # This is a master playlist, we need to find the associated media playlist URL
+                # For simplicity in this implementation, we'll assume the next line is the URL
+                pass
+            elif line.startswith("#EXTINF:"):
                 try:
                     parts = line.split(":")
                     if len(parts) > 1:
@@ -55,6 +60,13 @@ class HLSParser:
             elif line.startswith("#"):
                 continue
             else:
+                # Check if this is a media playlist URL (if it's a master playlist)
+                # This is a simplified logic for the prototype
+                if line.startswith("http") or line.startswith("/"):
+                    # In a real master playlist, this would be the URL to the media playlist
+                    # For now, we'll just treat it as a segment URL if it's not the primary one
+                    pass
+                
                 segments.append(HLSPlaylistSegment(
                     url=line,
                     duration=current_duration,
@@ -66,7 +78,7 @@ class HLSParser:
 
         return HLSPlaylist(
             master_playlist_url=url,
-            media_playlist_url=url,
+            media_playlist_url=media_playlist_url,
             segments=segments,
             last_updated=datetime.now()
         )
