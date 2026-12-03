@@ -30,13 +30,27 @@ class FFmpegRemuxer:
         )
 
         try:
+            # Read stderr in the background to avoid buffer bloat
+            async def log_stderr():
+                while True:
+                    line = await process.stderr.readline()
+                    if not line:
+                        break
+                    decoded_line = line.decode().strip()
+                    if decoded_line:
+                        logger.debug(f"FFmpeg stderr: {decoded_line}")
+
+            stderr_task = asyncio.create_task(log_stderr())
+
             while True:
                 chunk = await process.stdout.read(8192)
                 if not chunk:
                     break
                 yield chunk
+            
+            await stderr_task
         except Exception as e:
-            logger.error(f"FFmpeg remint error: {e}")
+            logger.error(f"FFmpeg remux error: {e}")
             raise
         finally:
             try:
@@ -44,5 +58,4 @@ class FFmpegRemuxer:
                 await process.wait()
             except Exception as e:
                 logger.error(f"Error terminating FFmpeg process: {e}")
-
         return
