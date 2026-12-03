@@ -3,6 +3,7 @@ import "./App.css";
 import DashboardStats from "./components/dashboard/DashboardStats";
 import ChannelList from "./components/dashboard/ChannelList";
 import ProviderList from "./components/dashboard/ProviderList";
+import EPGManager from "./components/dashboard/EPGManager";
 
 interface StatsData {
   total_providers: number;
@@ -13,7 +14,7 @@ interface StatsData {
   service_health: string;
 }
 
-type View = "dashboard" | "channels" | "providers";
+type View = "dashboard" | "channels" | "providers" | "epg";
 
 function App() {
   const [stats, setStats] = useState<StatsData | null>(null);
@@ -105,6 +106,12 @@ function App() {
           >
             Channels
           </button>
+          <button
+            onClick={() => setCurrentView("epg")}
+            className={currentView === "epg" ? "active" : ""}
+          >
+            EPG
+          </button>
         </nav>
       </header>
       <main className="App-main">
@@ -131,6 +138,9 @@ function App() {
             channels={channels}
             onSelect={(c) => console.log("Selected channel:", c)}
           />
+        )}
+        {currentView === "epg" && (
+          <EPGManager onUpdate={() => {}} />
         )}
       </main>
     </div>
