@@ -31,15 +31,15 @@ class HLSParser:
     async def _parse_content(self, url: str, content: str) -> HLSPlaylist:
         segments = []
         lines = content.splitlines()
-        
+
         current_duration = 0.0
         current_sequence = 0
-        
+
         for line in lines:
             line = line.strip()
             if not line:
                 continue
-            
+
             if line.startswith("#EXTINF:"):
                 try:
                     parts = line.split(":")
@@ -49,7 +49,8 @@ class HLSParser:
                 except (ValueError, IndexError):
                     current_duration = 0.0
             elif line.startswith("#EXT-X-DISCONTINUITY"):
-                # Handle discontinuity marker
+                # Handle discontinuity marker - in a real implementation, 
+                # this might trigger a new segment sequence or reset
                 pass
             elif line.startswith("#"):
                 continue
@@ -62,7 +63,7 @@ class HLSParser:
                 ))
                 current_sequence += 1
                 current_duration = 0.0
-            
+
         return HLSPlaylist(
             master_playlist_url=url,
             media_playlist_url=url,
