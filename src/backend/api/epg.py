@@ -1,13 +1,31 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.backend.db.session import get_db
 from src.backend.services.epg.epg_service import EPGService
 from src.backend.services.epg.repository.epg_source_repository import EPGSourceRepository
+from src.backend.services.m3u.service.m3u_generator_service import M3UGeneratorService
+from src.backend.services.channel.service.channel_service import ChannelService
 from pydantic import BaseModel, HttpUrl
 from typing import List
 from datetime import datetime
+import io
 
 router = APIRouter()
+
+async def get_m3u_generator(db: AsyncSession = Depends(get_db)) -> M3UGeneratorService:
+    from src.backend.services.channel.repository.channel_repository import ChannelRepository
+    channel_repo = Channel_repository(db)
+    from src.backend.services.channel.service.channel_service import ChannelService
+    channel_service = ChannelService(channel_repo)
+    return M3UGeneratorService(channel_service)
+
+@router.get("/xmltv")
+async def get_xmltv_epg(generator: M3UGeneratorService = Depends(get_m3u_generator)) -> Response:
+    """
+    Returns the dynamically generated XMLTV EPG.
+    """
+    xml_content = await generator.generate_xmltv()
+    return Response(content=xml_content, media_type="application/xml")
 
 class EPGImportRequest(BaseModel):
     source_id: int
@@ -21,8 +39,8 @@ class EPGSourceResponse(BaseModel):
     name: str
     url: str
     enabled: bool
-    last_import_for_at: datetime | None = None
-    last_import_status: str | None = None
+    last_import_at: str = None
+    last_import_status: str = None
 
     class Config:
         from_attributes = True
@@ -75,4 +93,16 @@ async def get_epg_status(db: AsyncSession = Depends(get_db)):
     """
     Retrieves the current status of the EPG management system.
     """
-    return {'status': 'operational'}
+    repo = EPGSourceRepository(db)
+    sources = await repo.get_all_sources()
+    total_sources = len(sources)
+    enabled_sources = len([s for s in sources if s.enabled])
+    
+    return {
+        'status': 'operational',
+        'api_version': '1.0.0',
+        'stats': {
+            'total_sources': total_sources,
+            'enabled_sources': enabled_sources
+        }
+    }
