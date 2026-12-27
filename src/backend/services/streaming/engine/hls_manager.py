@@ -45,6 +45,8 @@ class HLSManager:
                 # Reset failure count on successful refresh
                 self.session.failure_count = 0
             except Exception as e:
+                import traceback
+                traceback.print_exc()
                 self.session.failure_count += 1
                 self.monitor.log_event(
                     self.session.channel_id, 
@@ -68,7 +70,8 @@ class HLSManager:
         if not self.media_playlist_url:
             return
 
-        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=
+True) as client:
             try:
                 response = await client.get(self.media_playlist_url)
                 if str(response.url) != self.media_playlist_url:
@@ -80,8 +83,8 @@ class HLSManager:
                     )
                 if response.status_code != 200:
                     self.monitor.log_event(
-                        self.session.channel_id, 
-                        "playlist_error", 
+                        self.session.channel_id,
+                        "playlist_error",
                         f"Upstream returned {response.status_code}"
                     )
                     return
@@ -89,7 +92,7 @@ class HLSManager:
                 content = response.text
                 parser = M3U8Parser(content, base_url=self.media_playlist_url)
                 is_master, playlists, segments, media_sequence_number = parser.parse()
-                
+
                 if is_master:
                     if playlists and (not self.media_playlist_url or playlists[0] != self.media_playlist_url):
                         self.media_playlist_url = playlists[0]
@@ -110,7 +113,7 @@ class HLSManager:
                             "playlist_update",
                             f"Switched to new media playlist: {self.media_playlist_url}"
                         )
-                    
+
                     # Track segments for anomalies
                     for segment_url in segments:
                         anomalies = self.tracker.track_segment(segment_url)
@@ -120,7 +123,7 @@ class HLSManager:
                                 "segment_anomaly",
                                 anomaly
                             )
-                    
+
                     # Check for discontinuities in the media playlist
                     if parser.discontinuities:
                         self.monitor.log_event(
@@ -131,7 +134,7 @@ class HLSManager:
 
                     if media_sequence_number is not None:
                         self.tracker.update_sequence_number(media_sequence_number)
-                
+
                 self.monitor.log_event(
                     self.session.channel_id,
                     "playlist_update",
@@ -147,4 +150,3 @@ class HLSManager:
 
     def attend_channel_id(self) -> int:
         return self.session.channel_id
-
